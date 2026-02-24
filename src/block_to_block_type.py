@@ -12,12 +12,27 @@ class BlockType(Enum):
 
 
 def block_to_block_type(block):
-    if re.fullmatch(r"^#{1,6} \w+.*", block):
-        return BlockType.HEADING
-    elif re.fullmatch(r"```\n[\s\S]+?```", block):
+    if re.fullmatch(r"```\n[\s\S]+?```", block):
         return BlockType.CODE
 
-    lines = block.split("\n")
+    raw_lines = block.split("\n")
+    lines = []
+    for raw_line in raw_lines:
+        line = raw_line.lstrip()
+        if line:
+            lines.append(line)
+
+    if all(line.startswith("#") for line in lines):
+        valid = 0
+        for line in lines:
+            num_hash = line.count("#")
+            if num_hash < 1 or num_hash > 6:
+                break
+            if line[num_hash] != " ":
+                break
+            valid += 1
+        if valid == len(lines):
+            return BlockType.HEADING
 
     if all(line.startswith(">") for line in lines):
         return BlockType.QUOTE

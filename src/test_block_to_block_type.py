@@ -12,7 +12,7 @@ class TestBlockToBlockType(unittest.TestCase):
         self.assertEqual(block_type, BlockType.HEADING)
         self.assertEqual(block_type1, BlockType.HEADING)
         self.assertNotEqual(block_type2, BlockType.HEADING)
-        self.assertNotEqual(block_type3, BlockType.HEADING)
+        self.assertEqual(block_type3, BlockType.HEADING)
 
     def test_block_to_block_type_code(self):
         block_type = block_to_block_type("```\nprint('Hello, World!')\n```")
@@ -20,7 +20,9 @@ class TestBlockToBlockType(unittest.TestCase):
 
     def test_block_to_block_type_quote(self):
         block_type = block_to_block_type("> This is a quote")
-        block_type1 = block_to_block_type("> This is a quote\n> This is another quote")
+        block_type1 = block_to_block_type(
+            "> This is a quote\n> This is another quote\n"
+        )
         block_type2 = block_to_block_type("> This is a quote\n This is another quote")
         self.assertEqual(block_type, BlockType.QUOTE)
         self.assertEqual(block_type1, BlockType.QUOTE)
