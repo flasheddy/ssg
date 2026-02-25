@@ -21,7 +21,12 @@ def generate_page(from_path, template_path, dest_path):
     title = extract_title(md)
 
     # Replace placeholders in the template with the generated HTML content and title
-    new_html = template.replace("{{ Title }}", title).replace("{{ Content }}", html)
+    new_html = (
+        template.replace("{{ Title }}", title)
+        .replace("{{ Content }}", html)
+        .replace('href="/', f'href="{dest_path}')
+        .replace('src="/', f'src="{dest_path}')
+    )
 
     # Write the new HTML content to a file at the destination path
     if not os.path.exists(dest_path):
