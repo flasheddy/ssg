@@ -24,10 +24,21 @@ class LeafNode(HTMLNode):
         super().__init__(tag, value, None, props)
 
     def to_html(self):
-        if not self.value:
-            raise ValueError("All leaf nodes must have a value")
-        if not self.tag:
+        # Void tags don't have inner HTML/text
+        void_tags = ["img", "br", "hr", "meta", "link", "input"]
+
+        if self.tag is None:
+            if self.value is None:
+                raise ValueError("All leaf nodes must have a value")
             return self.value
+
+        if self.tag in void_tags:
+            # For void elements, values must be None or empty; we ignore it either way
+            return f"<{self.tag}{self.props_to_html()}>"
+
+        if self.value is None:
+            raise ValueError("All leaf nodes must have a value")
+
         return f"<{self.tag}{self.props_to_html()}>{self.value}</{self.tag}>"
 
     def __repr__(self):
