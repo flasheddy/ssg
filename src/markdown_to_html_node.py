@@ -52,7 +52,8 @@ def list_to_nodes(block):
     nodes = []
     for raw_line in raw_lines:
         if raw_line.lstrip():
-            line = raw_line.lstrip().split(" ", 1)[1]
+            sections = raw_line.lstrip().split(" ", 1)
+            line = sections[1] if len(sections) > 1 else ""
             li_node = ParentNode("li", text_to_children(line))
             nodes.append(li_node)
     return nodes
@@ -65,9 +66,9 @@ def code_to_node(block):
         if raw_lines[i].strip():
             lines.append(raw_lines[i].strip())
     text = "\n".join(lines) + "\n"
-    textnode = TextNode(text, TextType.CODE)
+    textnode = TextNode(text, TextType.TEXT)
     leafnode = text_node_to_html_node(textnode)
-    return ParentNode("pre", [leafnode])
+    return ParentNode("pre", [ParentNode("code", [leafnode])])
 
 
 def heading_to_node(block):
@@ -88,5 +89,8 @@ def paragraph_to_node(block):
 
 def text_to_children(text):
     textnodes = text_to_textnodes(text)
-    leaf_nodes = [text_node_to_html_node(textnode) for textnode in textnodes]
+    leaf_nodes = []
+    for textnode in textnodes:
+        if textnode.text and textnode.text.strip():
+            leaf_nodes.append(text_node_to_html_node(textnode))
     return leaf_nodes
